@@ -1,0 +1,21 @@
+# Recipe: SASE on the hard (HXR) line -- the weekend anchor cell.
+# Reuses Zihan's ready 112 GB HXR corpus (zero data-pull dependency), so this is
+# the cell that gets the full curate -> train -> eval loop running on real data
+# now (project CLAUDE.md 7, decision 1). Run with zero flags:
+#     xfel train sase-hxr           # on a node with the corpus, add: --env s3df
+recipe:
+  name: sase_hxr
+  description: SASE on HXR -- the data-rich anchor cell (reuses the 112 GB HXR corpus).
+  cell: "sase|HXR|NC"
+  stages: [doctor, train]
+
+extends: [default]
+
+data:
+  pickle_pattern: "hxr_archiver_*.pkl"
+
+model:
+  name: multitask_fel_net_sase_hxr
+
+tracking:
+  run_name: sase-hxr

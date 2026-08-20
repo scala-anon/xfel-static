@@ -1,0 +1,37 @@
+# Recipe: static capacity ablation on the HXR line -- per-cell heads vs mode-as-feature.
+# Both arms train on the SAME pooled, curated, single-scaler-scaled rows for the same
+# epochs/optimizer; the only difference is the architecture. Arm A gives each cell (SASE +
+# XLEAP on HXR) its own head (MultiTaskFELNet with n_cells heads); arm B routes every row
+# through a single `all` head whose input carries a deterministic mode one-hot. If B matches A
+# on static diagonal RMSE, the per-cell heads do NOT earn their keep through representational
+# capacity -- they earn it through update locality (the continual stage's claim). This is the
+# control that keeps the mode-aware-CL argument honest.
+#
+# Reuses the SAME 33-month HXR cache the SASE-HXR / continual-HXR runs built -- the cache key is
+# (pickle_pattern, subsample_step), so `hxr_archiver_*.pkl` + subsample_step=10 hits
+# cache_hxr_archiver_x_pkl_sub10.pkl and reads in ~3s.
+#
+# use_taper=true is load-bearing (as in continual_hxr): HXR-XLEAP has only ~12 calendar shifts,
+# so without the USEG:UNDH:*:GapAct gap-space taper detector the xleap cell is too sparse to
+# split and the ablation collapses to a single cell.
+#
+#     xfel ablation ablation-hxr --env s3df   # on a node with the corpus/cache
+recipe:
+  name: ablation_hxr
+  description: Static capacity ablation on HXR -- per-cell heads vs mode-as-feature (reuses the HXR cache).
+  cells: ["sase|HXR|NC", "xleap|HXR|NC"]
+  stages: [doctor, ablation]
+
+extends: [default]
+
+data:
+  pickle_pattern: "hxr_archiver_*.pkl"
+  # Beam truth over schedule: promote USEG gap-space tapers to xleap so the data-poor
+  # HXR-XLEAP cell has enough rows to split (the second cell in the ablation).
+  use_taper: true
+
+training:
+  mode: continual
+
+tracking:
+  run_name: ablation-hxr

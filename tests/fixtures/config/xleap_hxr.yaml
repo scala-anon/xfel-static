@@ -1,0 +1,15 @@
+# XLEAP on the hard (HXR) line. Layer over default.yaml.
+# HXR is where Zihan's 112 GB archiver set lives, so this cell is trainable now.
+data:
+  pickle_pattern: "hxr_archiver_*.pkl"
+
+model:
+  name: multitask_fel_net_xleap_hxr
+
+training:
+  # Transfer path: freeze the trunk learned on the data-rich cell, fine-tune the
+  # HXR head only (the 12-shift HXR-XLEAP cell is too sparse to train alone).
+  freeze_trunk: true
+
+tracking:
+  run_name: xleap-hxr

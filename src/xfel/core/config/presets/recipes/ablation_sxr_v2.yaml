@@ -1,0 +1,42 @@
+# Recipe: static capacity ablation on the SXR line, v2 corpus -- per-cell heads vs mode-as-feature.
+#
+# This is D-4 of the review-diagnostic program, and it answers a question no reported model has
+# answered: "do you have a flag on the inputs telling the model which mode it's in?" The honest
+# answer for the registered regimes is NO -- mode-aware uses the mode to SELECT AN OUTPUT HEAD, and
+# the input vector is identical either way; mode-blind and frozen are not told the mode at all.
+#
+# Arm A: one head per cell, no mode feature (the mode-aware architecture, statically trained).
+# Arm B: ONE shared head whose input carries a deterministic mode one-hot -- literally the flag.
+# Both arms train on the identical pooled, curated, single-scaler rows for the same epochs and
+# optimizer, so the only difference is where the mode information enters. If B matches A, knowing
+# the mode is enough and separate parameters per mode are not earning their keep on static
+# accuracy; if A wins, the input->output mapping genuinely differs by mode (which the frozen-aware
+# probe already suggested, per-mode heads beating the pooled head ~9% on xleap at zero adaptation).
+#
+# The data block MIRRORS continual_sxr_v2.yaml exactly -- same corpus, same machine pin, same
+# registered 0.05 mJ delivery floor -- so these numbers sit on the same substrate as the grid and
+# the other diagnostics. Do not "improve" any of it here; divergence silently breaks comparability.
+#
+#     xfel ablation ablation-sxr-v2 --env s3df --seeds 5
+recipe:
+  name: ablation_sxr_v2
+  description: Static capacity ablation on SXR v2 -- per-cell heads vs one head + mode-as-feature.
+  cells: ["sase|SXR|SC", "xleap|SXR|SC"]
+  stages: [doctor, ablation]
+
+extends: [default]
+
+data:
+  # Identical to continual_sxr_v2.yaml. The ingest cache key is (pickle_pattern, subsample_step),
+  # so with subsample_step=5 this reuses the cache the grid already built instead of re-reading
+  # the corpus.
+  pickle_dir: /sdf/group/cds/sw/epics/users/mamais/data_samples
+  pickle_pattern: "sxr_1hz/sxr_1hz_*.pkl"
+  pin_machine: true
+  delivery_floor: 0.05
+
+training:
+  mode: continual
+
+tracking:
+  run_name: ablation-sxr-v2

@@ -1,0 +1,57 @@
+Authoritative 2-seed run of scripts/gate_check_gamma_family.py (STEP 0 gamma-family gate),
+on sdfiana005, 2026-07-31, over plots/continual_sxr_v2_qdecile_seeds/{seed_0,seed_1}.
+VERDICT: PASS (conditional per-intensity-bin gamma, both cells, 4/5 bins each).
+
+NOTE ON "2 seeds": the estimator conditions on a rolling median of the DETERMINISTIC time-split
+holdout TARGET and never uses the model output, so seed_0 and seed_1 are byte-identical -- this is
+a robust property of the DATA, not two independent model draws (see preregistration.md sec. 9).
+
+STEP 0 gate check over 2 seed dir(s): ['seed_0', 'seed_1']
+primary window=120, regime(s)=('mode-aware',), AIC margin=4.0
+
+  [seed_0 | mode-aware | mode-aware__sase_SXR_SC.npz]  n=382048
+    gamma        AIC=      770339.5  dAIC=     0.00  PIT-KS=0.2932 <-- gamma
+    lognorm      AIC=      789735.7  dAIC= 19396.20  PIT-KS=0.3291
+    weibull_min  AIC=      857817.0  dAIC= 87477.47  PIT-KS=0.3576
+    invgauss     AIC=     1276531.2  dAIC=506191.69  PIT-KS=0.5233
+    winner=gamma  gamma_ok=True  M(mle)=2.04  M(mom)=0.08  M-bracket=[1.35,4.88]
+    M vs intensity bin (low->high): [0.99, 3.71, 4.11, 4.05, 3.07]
+    family winner vs window (pooled): [W60:lognorm, W120:gamma, W240:lognorm, W480:lognorm]
+    family winner per intensity bin (low->high): [lognorm(d+87066), gamma(d-26092), gamma(d-62899), gamma(d-67063), gamma(d-68552)]  gamma wins 4/5 bins -> CONDITIONAL gamma_ok=True
+
+  [seed_0 | mode-aware | mode-aware__xleap_SXR_SC.npz]  n=112086
+    lognorm      AIC=      227707.8  dAIC=     0.00  PIT-KS=0.2324
+    weibull_min  AIC=      305285.1  dAIC= 77577.33  PIT-KS=0.3043
+    gamma        AIC=      310067.0  dAIC= 82359.22  PIT-KS=0.3094 <-- gamma
+    invgauss     AIC=      322930.8  dAIC= 95223.08  PIT-KS=0.3358
+    winner=lognorm  gamma_ok=False  M(mle)=1.21  M(mom)=0.03  M-bracket=[0.95,4.38]
+    M vs intensity bin (low->high): [0.55, 3.44, 4.30, 4.26, 4.42]
+    family winner vs window (pooled): [W60:lognorm, W120:lognorm, W240:lognorm, W480:lognorm]
+    family winner per intensity bin (low->high): [lognorm(d+27388), gamma(d-6831), gamma(d-10328), gamma(d-7893), gamma(d-13745)]  gamma wins 4/5 bins -> CONDITIONAL gamma_ok=True
+
+  [seed_1 | mode-aware | mode-aware__sase_SXR_SC.npz]  n=382048
+    gamma        AIC=      770339.5  dAIC=     0.00  PIT-KS=0.2932 <-- gamma
+    lognorm      AIC=      789735.7  dAIC= 19396.20  PIT-KS=0.3291
+    weibull_min  AIC=      857817.0  dAIC= 87477.47  PIT-KS=0.3576
+    invgauss     AIC=     1276531.2  dAIC=506191.69  PIT-KS=0.5233
+    winner=gamma  gamma_ok=True  M(mle)=2.04  M(mom)=0.08  M-bracket=[1.35,4.88]
+    M vs intensity bin (low->high): [0.99, 3.71, 4.11, 4.05, 3.07]
+    family winner vs window (pooled): [W60:lognorm, W120:gamma, W240:lognorm, W480:lognorm]
+    family winner per intensity bin (low->high): [lognorm(d+87066), gamma(d-26092), gamma(d-62899), gamma(d-67063), gamma(d-68552)]  gamma wins 4/5 bins -> CONDITIONAL gamma_ok=True
+
+  [seed_1 | mode-aware | mode-aware__xleap_SXR_SC.npz]  n=112086
+    lognorm      AIC=      227707.8  dAIC=     0.00  PIT-KS=0.2324
+    weibull_min  AIC=      305285.1  dAIC= 77577.33  PIT-KS=0.3043
+    gamma        AIC=      310067.0  dAIC= 82359.22  PIT-KS=0.3094 <-- gamma
+    invgauss     AIC=      322930.8  dAIC= 95223.08  PIT-KS=0.3358
+    winner=lognorm  gamma_ok=False  M(mle)=1.21  M(mom)=0.03  M-bracket=[0.95,4.38]
+    M vs intensity bin (low->high): [0.55, 3.44, 4.30, 4.26, 4.42]
+    family winner vs window (pooled): [W60:lognorm, W120:lognorm, W240:lognorm, W480:lognorm]
+    family winner per intensity bin (low->high): [lognorm(d+27388), gamma(d-6831), gamma(d-10328), gamma(d-7893), gamma(d-13745)]  gamma wins 4/5 bins -> CONDITIONAL gamma_ok=True
+
+========================================================================
+GATE SUMMARY (primary regime = mode-aware; verdict = CONDITIONAL per-bin gamma_ok)
+  sase_SXR_SC    gamma_ok on 2/2 seed(s)  -> PASS
+  xleap_SXR_SC   gamma_ok on 2/2 seed(s)  -> PASS
+========================================================================
+VERDICT: PASS

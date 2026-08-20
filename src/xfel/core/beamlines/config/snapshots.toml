@@ -1,0 +1,9 @@
+# SXR mode-PV trial window (SXRSS_MODE only exists on the soft line, LCLS-II era).
+# Widen or retarget to a known SXRSS shift to catch Seeded/Delay-Line/SLIT rows;
+# any recent window still returns SASE Mode and validates the fetch+decode path.
+from_time   = "2026-07-01T00:00:00.000Z"  # ISO8601 UTC (Zulu)
+to_time     = "2026-07-16T00:00:00.000Z"
+bin_seconds = 900                          # 15-min nominal grid
+operator    = "firstSample"                # first-sample per bin -- preserves the mbbi enum index (mean would corrupt it)
+protocol    = "PVA"                        # "PVA" (EPICS v4) or "HTTP" (appliance)
+timeout     = 60.0

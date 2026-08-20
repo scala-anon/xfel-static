@@ -1,0 +1,24 @@
+# Recipe: XLEAP on the soft (SXR) line -- the science goal (CLAUDE.md 7, decision 1).
+# SXR is where XLEAP actually lives (220 shifts vs HXR's 12, >30% of beamtime) and
+# where the taper detector is cleanest (native USEG:UNDS:*:KAct, no gap->K guess).
+#
+# BLOCKED until an SXR archiver pull lands: the S3DF corpus is HXR-only, so no
+# sxr_archiver_*.pkl exists yet. This recipe is wired for when it does; run the pull
+# manually on the SLAC network via xleap_parser/scripts/pull_sxr.py.
+# `xfel doctor xleap-sxr --env s3df` reports the missing data cleanly.
+recipe:
+  name: xleap_sxr
+  description: XLEAP on SXR -- the science goal; BLOCKED on a fresh SXR archiver pull.
+  cell: "xleap|SXR|SC"
+  stages: [doctor, train]
+
+extends: [default]
+
+data:
+  pickle_pattern: "sxr_archiver_*.pkl"
+
+model:
+  name: multitask_fel_net_xleap_sxr
+
+tracking:
+  run_name: xleap-sxr

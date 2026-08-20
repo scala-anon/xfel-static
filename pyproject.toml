@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xfel-pipeline"
+version = "0.1.0"
+description = "Self-contained, mode-aware FEL/XLEAP surrogate pipeline (config -> collect -> label -> census -> curate -> model -> evaluate)"
+requires-python = ">=3.10"
+# Core deps are pure-python wheels only: the stdlib-only stages (config, beamlines,
+# label.calendar, census.common, census.calendar_census) must import without the
+# numpy/pandas/torch/meme scientific stack. Everything heavy lives behind extras
+# and behind lazy in-function imports.
+dependencies = ["pydantic>=2", "pyyaml>=6"]
+
+[project.optional-dependencies]
+# Floors, not exact pins: the continual drift/variance result proved version-robust on
+# 2026-07-21 (river 0.22-0.25 give bit-identical retrains; frozen RMSE bit-identical across a
+# numpy/torch rebuild), so exact pins buy no reproducibility and only fight the cpu-vs-cu118
+# split. The real guard against a silent regression is the loud detector fallback in
+# train/continual/trainer.py. See docs/decisions.md (2026-07-21).
+data     = ["pandas>=2", "numpy>=2", "scipy>=1.11"]  # collect(pkl) / census Tier B / curate / taper
+model    = ["torch>=2.2"]                    # model + evaluate
+cl       = ["river>=0.22"]                   # continual only (ADWIN drift); <0.22 has no cp313 wheel
+viz      = ["matplotlib", "plotly"]          # matplotlib=static PNGs; plotly=interactive zoom HTML (scripts/interactive_quantile_plots.py)
+tracking = ["mlflow-skinny"]                 # evaluate.tracking: MLflow logging/registry, lazy-imported
+baselines = ["scikit-learn>=1.1"]            # GBT yardstick (HistGradientBoostingRegressor loss=quantile); optional -- LOUD-skip when absent
+archiver = []                               # meme is site-installed at S3DF; documented, never pinned
+dev      = ["pytest", "ruff", "xfel-pipeline[data,model,cl,viz,tracking]"]
+
+[project.scripts]
+xfel = "xfel.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"xfel.core.beamlines" = ["config/*.csv", "config/*.toml"]
+"xfel.core.config" = ["presets/*.yaml", "presets/env/*.yaml", "presets/recipes/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100

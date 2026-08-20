@@ -1,0 +1,25 @@
+# Recipe: XLEAP on the hard (HXR) line.
+# HXR-XLEAP is data-poor (~12 calendar shifts), so this cell trains via transfer:
+# freeze the trunk learned on a data-rich cell and fine-tune only the HXR head.
+# The taper IS detectable on HXR (USEG:UNDH:*:GapAct, gap-space; CLAUDE.md 3.5).
+#     xfel train xleap-hxr --env s3df
+recipe:
+  name: xleap_hxr
+  description: XLEAP on HXR -- data-poor cell, trained head-only on a frozen trunk.
+  cell: "xleap|HXR|NC"
+  stages: [doctor, train]
+
+extends: [default]
+
+data:
+  pickle_pattern: "hxr_archiver_*.pkl"
+
+model:
+  name: multitask_fel_net_xleap_hxr
+
+training:
+  # Transfer path: the 12-shift HXR-XLEAP cell is too sparse to train a trunk alone.
+  freeze_trunk: true
+
+tracking:
+  run_name: xleap-hxr

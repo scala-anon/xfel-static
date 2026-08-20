@@ -1,0 +1,20 @@
+# Recipe: SASE on the soft (SXR) line -- the quantitative anchor's second line.
+# SASE is the complement (lasing AND NOT XLEAP; CLAUDE.md 3.6). Like xleap_sxr this
+# is BLOCKED on a fresh SXR archiver pull -- no sxr_archiver_*.pkl exists yet.
+#     xfel train sase-sxr --env s3df
+recipe:
+  name: sase_sxr
+  description: SASE on SXR -- complement cell; BLOCKED on a fresh SXR archiver pull.
+  cell: "sase|SXR|SC"
+  stages: [doctor, train]
+
+extends: [default]
+
+data:
+  pickle_pattern: "sxr_archiver_*.pkl"
+
+model:
+  name: multitask_fel_net_sase_sxr
+
+tracking:
+  run_name: sase-sxr

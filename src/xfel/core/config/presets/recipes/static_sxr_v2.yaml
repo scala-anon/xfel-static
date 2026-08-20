@@ -1,0 +1,45 @@
+# Recipe: STATIC fit-once training on the v2 1 Hz SXR corpus -- the primary deliverable.
+#
+# This is the static pipeline's main entry: one explicit training run over a fixed dataset,
+# producing a frozen, versioned model. Nothing here adapts, refits on drift, or consumes
+# inference data. A new dataset means running this again, deliberately.
+#
+# The data block MIRRORS ablation_sxr_v2.yaml exactly -- same corpus, same machine pin, same
+# registered 0.05 mJ delivery floor -- so training numbers and the capacity-ablation numbers sit
+# on the same substrate and stay comparable. Do not "improve" any of it in one file only;
+# divergence silently breaks comparability.
+#
+#     xfel train static-sxr-v2 --env s3df
+recipe:
+  name: static_sxr_v2
+  description: Static fit-once training on the v2 1 Hz SXR corpus -- the primary deliverable.
+  cells: ["sase|SXR|SC", "xleap|SXR|SC"]
+  stages: [doctor, train]
+
+extends: [default]
+
+data:
+  # The v2 corpus lives under $XFEL_DATA_ROOT (where pull_sxr_campaign.py landed it), NOT the
+  # env's shared archiver dir -- so pin pickle_dir here (recipe body overrides env/s3df). Absolute
+  # because YAML values are not env-expanded; this is the SLAC data_samples root.
+  pickle_dir: /sdf/group/cds/sw/epics/users/mamais/data_samples
+  # v2 1 Hz corpus: scripts/data/pull_sxr_campaign.py -> sxr_1hz/sxr_1hz_<YYYY-MM>.pkl, pulled at span
+  # 2026-07-29 (beam-code-2 RF/BLEN corrected, grid-aligned, coverage-honest). Isolated subdir +
+  # prefix so this glob can never union the v1 per-shot sxr_archiver_*.pkl -- the two cadences have
+  # different row semantics and blending them silently corrupts the scaler/split.
+  # The ingest cache key is (pickle_pattern, subsample_step), so this shares the cache with
+  # ablation_sxr_v2 instead of re-reading the corpus.
+  pickle_pattern: "sxr_1hz/sxr_1hz_*.pkl"
+  # Pin the machine tag to the corpus identity (SC) so the calendar supplies MODE only and cannot
+  # silently drop rows via its unreliable NC/SC prefix (2026 SXR shifts are 100% NC-tagged though
+  # physically SC; gaps leave rows "unknown"). Without this the SC cell collapses to a 2025-only
+  # slice -- 2026 and most of 2022 get vetoed at select_cell_rows.
+  pin_machine: true
+  # Delivery floor = 0.05 mJ. Near-threshold CV~1 shots carry no conditional signal: on floor-0,
+  # sase point RMSE-skill sits below a constant-mean predictor and every distributional pathology
+  # (over-dispersed phi, median at p32) follows. 0.05 is strictly positive and scale-closed under
+  # y/c0, so it stays gamma-supported.
+  delivery_floor: 0.05
+
+tracking:
+  run_name: static-sxr-v2

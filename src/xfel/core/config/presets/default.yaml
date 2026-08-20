@@ -1,0 +1,32 @@
+# Base config -- non-secret defaults shared by every recipe. Recipes (recipes/*.yaml)
+# layer over this via `extends: [default]`; an env profile (env/*.yaml) is merged
+# in between to supply machine-specific paths. Precedence low -> high:
+#   schema defaults < default.yaml < env profile < recipe body < --set overrides
+paths:
+  # data_root: null  -> resolved from $XFEL_DATA_ROOT or an upward CWD search.
+  data_root: null
+
+data:
+  source: pickle
+  pickle_pattern: "hxr_archiver_*.pkl"
+  test_fraction: 0.2
+  split_embargo: "1h"          # embargo gap between train and test blocks
+  kfolds: 5                    # forward-chaining time folds for k-fold eval
+
+model:
+  name: multitask_fel_net
+  trunk_dims: [512, 256, 128]
+  head_dims: [64, 16, 16]
+  dropout: 0.05
+  output_activation: softplus
+
+training:
+  mode: retrain
+  epochs: 50
+  batch_size: 512
+  learning_rate: 1.0e-5
+  loss_function: mse
+
+tracking:
+  enabled: false
+  experiment_name: xfel-mode-aware

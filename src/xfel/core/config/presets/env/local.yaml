@@ -1,0 +1,11 @@
+# Env profile: local laptop / dev checkout (the default when $XFEL_ENV is unset).
+# Paths resolve from the repo's own data_samples/ tree via the upward-CWD search,
+# so nothing here is hardcoded -- this profile exists mainly as the explicit
+# counterpart to `s3df` and the place to pin a local override if you ever need one.
+paths:
+  data_root: null            # -> $XFEL_DATA_ROOT or upward search for data_samples/
+
+data:
+  # No pickle_dir: local checkouts rarely hold the 112 GB corpus. `xfel doctor`
+  # will flag this cleanly if you point a real training run at the local env.
+  pickle_dir: null
